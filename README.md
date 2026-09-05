@@ -91,6 +91,20 @@ Add `--offline` to `index`/`ask` to force the free hash embedder even if a Voyag
 
 ---
 
+## Using it on a different repo
+
+`sample_repo` is just the default — point `--repo` at any folder of Python files, local or elsewhere on disk:
+
+```bash
+python reader.py symbols /path/to/other-repo     # optional: sanity-check what it finds first
+python reader.py index --repo /path/to/other-repo
+python reader.py ask "your question about that repo"
+```
+
+Each `index` run **replaces** whatever was indexed before (the collection is dropped and rebuilt), so `ask` always answers questions about the most recently indexed repo. To keep several repos indexed at once and switch between them without re-indexing, give each one its own collection by setting `COLLECTION` in `.env` (e.g. `COLLECTION=my_other_repo`) before indexing it — they're stored independently under `.qdrant_data`.
+
+---
+
 ## How it works (the pipeline)
 
 ```
