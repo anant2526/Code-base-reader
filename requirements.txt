@@ -5,10 +5,14 @@ qdrant-client>=1.12
 numpy>=1.26
 python-dotenv>=1.0
 
+# Phase 2 — the code graph (no API key needed)
+jedi>=0.19          # resolves a call site to its real definition
+networkx>=3.0       # holds the symbol graph, provides PageRank
+
 # Production embeddings (needed once you set VOYAGE_API_KEY)
 voyageai>=0.3
 
-# Answer step — install whichever LLM you use
-anthropic>=0.40
-google-genai>=1.0
+# Answer step and/or embeddings — install whichever provider you use
+google-genai>=1.0     # Gemini: one key does both embeddings and answers
+# anthropic>=0.40
 # openai>=1.40

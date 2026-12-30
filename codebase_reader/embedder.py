@@ -79,9 +79,41 @@ class VoyageEmbedder(Embedder):
         return out
 
 
+class GeminiEmbedder(Embedder):
+    """Embeddings via Google's gemini-embedding-001 — general-purpose, but lets a
+    single Gemini key run the whole pipeline. (voyage-code-3 is stronger on code.)"""
+
+    def __init__(self, model: str = "gemini-embedding-001", dim: int = 768, api_key: str | None = None):
+        from google import genai            # lazy import
+        from google.genai import types
+        self.client = genai.Client(api_key=api_key)
+        self.types = types
+        self.model = model
+        self.dim = dim
+        self.name = model
+
+    def embed(self, texts: list[str], input_type: str = "document") -> list[list[float]]:
+        task = "RETRIEVAL_QUERY" if input_type == "query" else "RETRIEVAL_DOCUMENT"
+        out: list[list[float]] = []
+        batch = 100
+        for i in range(0, len(texts), batch):
+            res = self.client.models.embed_content(
+                model=self.model, contents=texts[i:i + batch],
+                config=self.types.EmbedContentConfig(
+                    task_type=task, output_dimensionality=self.dim),
+            )
+            out.extend(e.values for e in res.embeddings)
+        return out
+
+
 def get_embedder(settings, offline: bool = False) -> Embedder:
-    if not offline and settings.voyage_api_key:
+    if offline:
+        return HashEmbedder(settings.hash_dim)
+    if settings.voyage_api_key:
         return VoyageEmbedder(settings.embed_model, settings.embed_dim, settings.voyage_api_key)
+    if settings.gemini_api_key:
+        return GeminiEmbedder(settings.gemini_embed_model, settings.gemini_embed_dim,
+                              settings.gemini_api_key)
     return HashEmbedder(settings.hash_dim)
 
 

@@ -3,6 +3,7 @@ __pycache__/
 .env
 .qdrant_data/
 .qdrant_storage/
+.graph_data/
 .venv/
 venv/
 .DS_Store

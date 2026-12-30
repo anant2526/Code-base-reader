@@ -23,6 +23,10 @@ class Settings:
     qdrant_path: str = os.getenv("QDRANT_PATH", "./.qdrant_data")
     collection: str = os.getenv("COLLECTION", "codebase")
 
+    # --- Code graph (Phase 2) ---
+    # The structural index: nodes = symbols, edges = calls / defines.
+    graph_path: str = os.getenv("GRAPH_PATH", "./.graph_data/graph.json")
+
     # --- Embeddings ---
     # With a Voyage key we use voyage-code-3. Without one, the tool falls back to
     # an offline hash embedder automatically, so it always runs.
@@ -36,7 +40,12 @@ class Settings:
     # exactly what the model would receive.
     anthropic_api_key: str | None = os.getenv("ANTHROPIC_API_KEY") or None
     openai_api_key: str | None = os.getenv("OPENAI_API_KEY") or None
-    gemini_api_key: str | None = os.getenv("GEMINI_API_KEY") or None
+    gemini_api_key: str | None = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or None
     llm_model_anthropic: str = os.getenv("LLM_MODEL", "claude-3-5-sonnet-latest")
     llm_model_openai: str = os.getenv("OPENAI_MODEL", "gpt-4o")
-    llm_model_gemini: str = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+
+    # Gemini can also do the embeddings, so a single Gemini key runs the whole
+    # pipeline (search + answers) with no other provider.
+    gemini_embed_model: str = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
+    gemini_embed_dim: int = int(os.getenv("GEMINI_EMBED_DIM", "768"))
